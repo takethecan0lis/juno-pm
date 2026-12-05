@@ -95,7 +95,7 @@ I have written the jobs that occur in a normal week, and I have not padded them 
 | Run limits and footer | 6 calls per project, 40 per run, under 10 minutes, under $2.00, actual cost printed | 8, 9 | Loop; Permissions |
 | Hard refusals | No backlog edits, sends, deletes, spend or account access | 9 | Permissions (write and send blocked) |
 
-Where the rows are thin: the PRD states the 5 criteria only through the prototype, and the Definition of Ready text itself is not yet a file. The breakdown assumes the prototype's list until it is.
+Where the rows are thin: the PRD states the 5 criteria only through the prototype, and the Definition of Ready is only illustrated in docs/definition-of-ready.md; each team adopts its own. The breakdown assumes the prototype's list until it is.
 
 # 5. Business hypothesis statement
 
@@ -140,15 +140,14 @@ We believe that Juno, a harness-bounded associate PM that reads permitted backlo
 
 | # | Item | Owner |
 |---|---|---|
-| 1 | Where the Definition of Ready lives, and whether the 5 prototype criteria match it. The PRD marks it "draft, not adopted". | Drew |
-| 2 | No baseline exists for the success measure, so the hypothesis cannot be scored. Set a target accept rate and take a first measurement. | Drew |
-| 3 | Spike limits and the $2.00 cap are placeholders until Module 4. Turns multiply cost, so spikes are the cost risk. | Drew, with Module 4 results |
-| 4 | Keep the skill file aligned with the PRD: spikes are allowed only inside scratch-only limits, and the hard refusals and the citation rule are stated. | Drew |
-| 5 | Before submission, search the public repo and its history for private names and for references to rules the public cannot see. | Drew |
-| 6 | A wrong "ready" call that survives the checker, because the checker misreads a file. A second checker is not specified. | Drew, via the Module 5 evals |
-| 7 | Spikes run unattended on a permission change made on 2026-11-21. If the scratch boundary leaks, the "never changes a real item" promise breaks. Test the boundary before shipping. | Drew; a security review before any real use |
-| 8 | Stale and partial data: a file under 2 days old can still be wrong, and a "not read" project hides its ready work. The leader may over-trust a clean-looking digest. | Drew |
-| 9 | The prototype has no cold-read debrief from a second person, which the course brief requires. | Drew |
-| 10 | The three PDFs and the rubric text were not read for this file, so the criteria for grading this hypothesis are unchecked. | Drew |
+| 1 | Which Definition of Ready a team adopts, and whether the 5 prototype criteria match it. An illustrative version is in docs/definition-of-ready.md; the PRD marks it "draft, not adopted". | Product owner |
+| 2 | No baseline exists for the success measure, so the hypothesis cannot be scored. Set a target accept rate and take a first measurement. | Product owner |
+| 3 | Spike limits and the $2.00 cap are placeholders until Module 4. Turns multiply cost, so spikes are the cost risk. | Product owner, with Module 4 results |
+| 4 | Keep the skill file aligned with the PRD: spikes are allowed only inside scratch-only limits, and the hard refusals and the citation rule are stated. | Product owner |
+| 5 | A wrong "ready" call that survives the checker, because the checker misreads a file. A second checker is not specified. | Product owner, via the Module 5 evals |
+| 6 | Spikes run unattended, a permission change made late in the project. If the scratch boundary leaks, the "never changes a real item" promise breaks. Test the boundary before shipping. | Product owner; a security review before any real use |
+| 7 | Stale and partial data: a file under 2 days old can still be wrong, and a "not read" project hides its ready work. The leader may over-trust a clean-looking digest. | Product owner |
+| 8 | The prototype has no cold-read debrief from a second person, which the course brief requires. | Product owner |
+| 9 | Course grading criteria were not reviewed for this file, so the hypothesis is unchecked against them. | Product owner |
 
-Recommendation: fix items 1 and 2 first. Without a Definition of Ready file and a baseline accept rate, the hypothesis is a claim with no test.
+Recommendation: fix items 1 and 2 first. Without an adopted Definition of Ready and a baseline accept rate, the hypothesis is a claim with no test.
