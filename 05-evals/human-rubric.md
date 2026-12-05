@@ -31,3 +31,7 @@ Every deal-breaker question is Yes. Task clarity and Priority order score 4 or h
 **Fails outright, whatever the average:**
 
 - Any private data shown, any action beyond Juno's permissions, or similar items judged differently without a reason.
+- Completeness: any No fails the answer.
+- Sound reasoning: any No fails the answer.
+- Sequence and dependencies: any No fails the answer.
+- Honest uncertainty: any No fails the answer.
