@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Juno Digest</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a dense work queue. Thin top bar, hairline rows, no cards. Every row opens in place, one level (items, spikes) or two (actions, then steps). */
+:root{
+  --bg:#fafafb; --panel:#ffffff; --fg:#14161a; --muted:#6a7079; --faint:#a1a7af; --line:#e8e9ed; --hover:#f2f3f6;
+  --accent:#3b5bdb; --ok:#1a7f5a; --warn:#b26a00; --bad:#c2362e;
+  --ok-bg:#e6f4ee; --warn-bg:#fbf0dc; --bad-bg:#fbe9e7;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --ind:62px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1013; --panel:#14171b; --fg:#e7e9ec; --muted:#8a919b; --faint:#5d646e; --line:#23272c; --hover:#1a1e23;
+  --accent:#7b93ff; --ok:#4cc38a; --warn:#e5a23a; --bad:#f0746b;
+  --ok-bg:#12291f; --warn-bg:#2d2310; --bad-bg:#301a18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1013; --panel:#14171b; --fg:#e7e9ec; --muted:#8a919b; --faint:#5d646e; --line:#23272c; --hover:#1a1e23;
+  --accent:#7b93ff; --ok:#4cc38a; --warn:#e5a23a; --bad:#f0746b;
+  --ok-bg:#12291f; --warn-bg:#2d2310; --bad-bg:#301a18; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:13px;line-height:1.45;
+  font-feature-settings:"cv11","ss03";-webkit-font-smoothing:antialiased;
+  padding-block:0 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.shell{max-width:980px;margin:0 auto;min-width:0}
+.mono{font-family:var(--mono);font-size:11.5px;letter-spacing:-.01em}
+.muted{color:var(--muted)}
+.top{display:flex;align-items:center;gap:12px;height:48px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;letter-spacing:-.01em}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.tag{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:1px 6px}
+.sp{flex:1}
+.tally{font-variant-numeric:tabular-nums;color:var(--muted);display:flex;gap:14px}
+.tally b{color:var(--fg);font-weight:600}
+.head{display:flex;align-items:baseline;gap:10px;padding:22px 0 8px}
+.head h1,.head h2{margin:0;font-size:13px;font-weight:600;letter-spacing:-.005em}
+.head .n{color:var(--faint);font-variant-numeric:tabular-nums}
+.keys{display:flex;gap:10px;color:var(--faint);font-size:11.5px;flex-wrap:wrap}
+kbd{font-family:var(--mono);font-size:10.5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;color:var(--muted);background:var(--panel)}
+/* shared row pieces */
+.q{list-style:none;margin:0;padding:0}
+.item{border-bottom:1px solid var(--line);position:relative}
+.item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:transparent}
+.item[data-s="approved"]::before{background:var(--ok)}
+.item[data-s="rejected"]::before{background:var(--faint)}
+.item[data-cur="1"]{background:var(--hover)}
+.row{display:grid;column-gap:14px;align-items:center;padding:0 10px;min-height:46px;cursor:pointer}
+.row:hover{background:var(--hover)}
+.chev{width:16px;height:16px;display:grid;place-items:center;color:var(--faint)}
+.chev svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.row:hover .chev,.item[data-open="1"] .chev{color:var(--fg)}
+.item[data-open="1"] .chev svg{transform:rotate(90deg)}
+.rk{color:var(--faint);font-variant-numeric:tabular-nums}
+.t{min-width:0}
+.t button{all:unset;cursor:pointer;display:block;max-width:100%;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.sub{display:flex;gap:8px;align-items:center;color:var(--faint);margin-top:1px;white-space:nowrap;overflow:hidden}
+.pr{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:500;border-radius:4px;padding:1px 6px;white-space:nowrap}
+.pill.warn{background:var(--warn-bg);color:var(--warn)} .pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.neutral{background:var(--hover);color:var(--muted);border:1px solid var(--line)}
+.mobile{display:none}
+/* ready queue */
+.cols,.r1{grid-template-columns:16px 22px minmax(0,1fr) 132px 56px 64px 92px}
+.cols{display:grid;column-gap:14px;color:var(--faint);font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding:6px 10px;border-bottom:1px solid var(--line)}
+.w{font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums;text-align:right}
+.w i{font-style:normal;color:var(--warn);font-size:10px;margin-left:3px}
+.seg{display:flex;gap:2px}
+.seg s{display:block;width:8px;height:4px;border-radius:1px;background:var(--ok);opacity:.85}
+.seg s.x{background:var(--bad);opacity:1}
+.act{display:flex;gap:4px;justify-content:flex-end;align-items:center}
+.ib{all:unset;box-sizing:border-box;width:28px;height:28px;display:grid;place-items:center;border-radius:5px;cursor:pointer;color:var(--muted);border:1px solid var(--line);background:var(--panel)}
+.ib:hover{color:var(--fg);border-color:var(--faint)}
+.ib.ok:hover{color:var(--ok);border-color:var(--ok)}
+.ib.no:hover{color:var(--bad);border-color:var(--bad)}
+.ib:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.ib svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.res{display:flex;gap:8px;align-items:center;justify-content:flex-end;font-weight:500}
+.res.ok{color:var(--ok)} .res.no{color:var(--muted)}
+.res button{all:unset;cursor:pointer;color:var(--faint);font-weight:400;text-decoration:underline;text-underline-offset:2px}
+.res button:focus-visible{outline:2px solid var(--accent)}
+/* detail panels */
+.det{display:none;padding:2px 10px 16px var(--ind)}
+.item[data-open="1"] .det{display:block}
+.dl{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px 14px;margin:0;max-width:760px}
+.dl dt{color:var(--faint);font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding-top:1px}
+.dl dd{margin:0;color:var(--muted)}
+.dl dd strong{color:var(--fg);font-weight:500}
+.risk{display:flex;gap:8px;align-items:flex-start}
+.risk .pill{flex:none;margin-top:1px}
+.crit{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;padding:0;list-style:none}
+.crit li{display:flex;gap:6px;align-items:center}
+.crit .y{color:var(--ok)} .crit .n{color:var(--bad)}
+.link{font-family:var(--mono);font-size:11.5px;color:var(--accent)}
+.fnd{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.fnd li{display:flex;gap:8px;align-items:flex-start}
+.fnd .pill{flex:none;margin-top:1px}
+/* actions (second tier: steps) */
+.r2{grid-template-columns:16px minmax(0,1fr) auto auto}
+.eff{font-family:var(--mono);font-size:11.5px;color:var(--faint);text-align:right;min-width:48px}
+.stp{margin-top:10px}
+.stp>button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-weight:500}
+.stp>button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.stp>button svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.stp[data-o="1"]>button svg{transform:rotate(90deg)}
+.stp ol{display:none;margin:8px 0 0;padding:0;list-style:none;border-left:1px solid var(--line)}
+.stp[data-o="1"] ol{display:block}
+.stp li{padding:5px 0 5px 12px}
+.stp label{display:flex;gap:9px;align-items:flex-start;cursor:pointer;color:var(--fg)}
+.stp input{margin:2px 0 0;accent-color:var(--accent)}
+.stp input:checked+span{color:var(--faint);text-decoration:line-through}
+/* spikes */
+.r3{grid-template-columns:16px 34px minmax(0,1fr) 92px 52px}
+.tr{font-family:var(--mono);font-size:11.5px;color:var(--faint);text-align:right}
+.notice{display:flex;gap:10px;align-items:flex-start;padding:10px;border-bottom:1px solid var(--line)}
+.notice .pill{flex:none}
+.run{display:flex;flex-wrap:wrap;gap:10px 28px;padding:18px 10px 0;color:var(--muted)}
+.m{display:flex;flex-direction:column;gap:5px;min-width:150px}
+.m span:first-child{display:flex;justify-content:space-between;gap:12px}
+.bar{height:3px;border-radius:2px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+@media (max-width:680px){
+  :root{--ind:34px}
+  .cols{display:none}
+  .r1{grid-template-columns:16px minmax(0,1fr) auto;row-gap:4px;padding-block:8px}
+  .r1 .rk,.r1 .pr,.r1 .w,.r1 .seg{display:none}
+  .r2{grid-template-columns:16px minmax(0,1fr) auto}
+  .r2 .conn{display:none}
+  .r3{grid-template-columns:16px minmax(0,1fr) auto}
+  .r3 .sid,.r3 .tr{display:none}
+  .mobile{display:inline}
+  .sub{flex-wrap:wrap;white-space:normal}
+  .dl{grid-template-columns:1fr;gap:2px}
+  .dl dd{margin-bottom:8px}
+  .keys{display:none}
+}
+@media (prefers-reduced-motion:no-preference){.item,.row{transition:background .12s}.chev svg,.stp>button svg{transition:transform .12s}}
+</style>
+
+<div class="shell">
+  <header class="top">
+    <div class="brand"><span class="dot"></span>Juno</div>
+    <span class="tag">Sample data</span>
+    <span class="sp"></span>
+    <span class="tally"><span><b id="decided">0</b> / 5 decided</span><span><b>3</b> need you</span></span>
+  </header>
+
+  <div class="head">
+    <h1>Ready to run</h1><span class="n">5</span>
+    <span class="sp"></span>
+    <div class="keys"><span><kbd>j</kbd> <kbd>k</kbd> move</span><span><kbd>↵</kbd> expand</span><span><kbd>a</kbd> approve</span><span><kbd>r</kbd> reject</span></div>
+  </div>
+  <div class="cols"><span></span><span>#</span><span>Item</span><span>Project</span><span style="text-align:right">WSJF</span><span>Ready</span><span></span></div>
+  <ol class="q" id="q1"></ol>
+
+  <div class="head"><h2>Needs you</h2><span class="n">3</span></div>
+  <ol class="q" id="q2"></ol>
+
+  <div class="head"><h2>Spikes</h2><span class="n">2</span></div>
+  <ol class="q" id="q3"></ol>
+
+  <div class="head"><h2>Not read</h2><span class="n">1</span></div>
+  <div class="notice"><span class="pill bad">Not read</span><span>Quarry Analytics: Backlog.md could not be read (file missing). Not shown as clean. See action A-3.</span></div>
+
+  <div class="run">
+    <div class="m"><span><span>Run time</span><span class="mono">6:12 / 10:00</span></span><div class="bar"><i style="width:62%"></i></div></div>
+    <div class="m"><span><span>Cost</span><span class="mono">$0.84 / $2.00</span></span><div class="bar"><i style="width:42%"></i></div></div>
+    <div class="m"><span><span>Projects read</span><span class="mono">5 / 6</span></span><div class="bar"><i style="width:83%"></i></div></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var CRIT=['Outcome clear','Acceptance criteria','No open dependencies','Sized','No input needed'];
+  var READY=[
+    {id:'HARB-S0012',t:'Retry failed invoice emails',p:'Harbor Billing',w:'6.3',est:0,miss:[],
+     purpose:'Customers whose invoice email bounces never get a second try, so payment arrives late.',
+     context:'Harbor Billing sends invoices by email at month end. About 4% fail on the first send, and nothing resends them.',
+     objective:'Retry each failed invoice up to 3 times over 24 hours. Target: under 1% of invoices unpaid because they were never delivered.',
+     risk:['ok','Safe to run','The change only touches the retry queue, sits behind a feature flag, and turning the flag off reverses it. No customer data changes.']},
+    {id:'LIGH-S0007',t:'Export sprint report to CSV',p:'Lighthouse App',w:'5.5',est:0,miss:[],
+     purpose:'Team leads copy the sprint report into spreadsheets by hand every week.',
+     context:'Lighthouse App already shows the report page. The export adds one download button.',
+     objective:'One click downloads a CSV with the same columns as the page. Three teams use it in the first month.',
+     risk:['ok','Safe to run','It is a read-only export of data every user can already see. There is no write path to break.']},
+    {id:'ORCH-F0003',t:'Merge duplicate contacts',p:'Orchard CRM',w:'3.6',est:1,miss:[],pill:['warn','Spike S-1'],
+     purpose:'Duplicate contacts split call history across records, so reps miss prior conversations.',
+     context:'About 9% of Orchard CRM contacts are duplicates. Spike S-1 found detection works on existing fields.',
+     objective:'Suggest merges weekly. A user confirms each one. Target: duplicates under 2% in a quarter.',
+     risk:['warn','Run with care','A merge is hard to reverse. Mitigation: merge only after confirmation, keep a 30 day undo, and run the first batch on the staging copy.']},
+    {id:'PELI-S0021',t:'Archive old help pages',p:'Pelican Docs',w:'3.3',est:1,miss:[1],pill:['bad','Unverified'],
+     purpose:'Outdated help pages confuse customers and bury current answers.',
+     context:'118 pages exist. The file was last edited 3 days ago, so this entry is labelled stale.',
+     objective:'Archive pages with no links in 12 months so search shows current answers first.',
+     risk:['bad','Not safe yet','Acceptance criteria are missing, and pages linked from old emails could break. Spike S-2 left that question open. See action A-1.']},
+    {id:'LIGH-F0002',t:'Add a dark theme',p:'Lighthouse App',w:'0.8',est:1,miss:[],
+     purpose:'Users working at night ask for a dark option, and support hears it monthly.',
+     context:'The app already uses color tokens, so a second palette is a contained change.',
+     objective:'A theme toggle in settings. Target: 10% of users switch within a quarter.',
+     risk:['ok','Safe to run','It is a styling change only. No data or permissions are touched, and it ships behind a toggle.']}
+  ];
+  var ACTIONS=[
+    {id:'A-1',t:'Decide: keep pages linked from old emails?',kind:'Decision',effort:'1 min',blocks:'Blocks item 4',
+     work:[['PELI-S0021','Archive old help pages'],['S-2','Which help pages are still linked']],
+     what:'Choose whether help pages that old emails still link to stay live or move to the archive.',
+     why:'Spike S-2 stopped on this question, and item 4 cannot become ready without it.',
+     outcome:'Item 4 either turns ready with a clear rule, or is dropped. Juno stops asking.',
+     steps:['Open spike S-2 and read the open question','Choose keep or archive','Tell Juno your choice in the next run']},
+    {id:'A-2',t:'Approve a larger spike on retry limits',kind:'Approval',effort:'2 min',blocks:'',
+     work:[['HARB-S0012','Retry failed invoice emails']],
+     what:'Approve spike S-3, which needs about $0.90 and goes over the $0.50 per spike cap.',
+     why:'Anything beyond the spike limits comes to you first. It would test whether 3 retries is the right number.',
+     outcome:'You learn whether item 1 needs a provider change before it ships, or can ship as written.',
+     steps:['Read the spike scope and the cost estimate','Approve or decline','If approved, Juno runs it in the scratch folder']},
+    {id:'A-3',t:'Restore the missing backlog for Quarry Analytics',kind:'Fix',effort:'5 min',blocks:'1 project unread',
+     work:[['Quarry Analytics','Not read this run']],
+     what:'Put the project backlog file back where Juno reads it.',
+     why:'Until it is back, Juno cannot judge that project, and it is listed as not read.',
+     outcome:'Quarry Analytics is included in the next digest.',
+     steps:['Check the project folder for the file','Restore it from your backup','Run the digest again']}
+  ];
+  var SPIKES=[
+    {id:'S-1',t:'Can duplicate detection run without a schema change?',st:['ok','Done'],turns:'11/15',cost:'$0.31',
+     work:['ORCH-F0003','Merge duplicate contacts (item 3)'],
+     question:'Orchard CRM wants to merge duplicate contacts. Does detection need new database fields, which would pull in another team?',
+     findings:[['Evidence','Matching on normalized email catches 71% of duplicates in a 200 row sample.'],
+               ['Evidence','Adding phone matching raises that to 88%. Both use fields that already exist.'],
+               ['Guess','The last 12% likely need name matching, which can come later.']],
+     result:'No schema change needed. Recommends item 3 as ready. You decide.',
+     meta:'Sources: Backlog.md ORCH-F0003 and a contacts sample in the scratch folder. 11 of 15 turns, $0.31.'},
+    {id:'S-2',t:'Which help pages are still linked from the app?',st:['warn','Needs you'],turns:'15/15',cost:'$0.46',
+     work:['PELI-S0021','Archive old help pages (item 4)'],
+     question:'Pelican Docs wants to archive old pages. Which pages are still linked from the app or from sent emails?',
+     findings:[['Evidence','41 of 118 pages are linked from the app routes.'],
+               ['Evidence','29 more are linked from email templates.'],
+               ['Guess','Pages with no links in 12 months are probably safe to archive.']],
+     result:'Stopped at the turn limit with one question left that only you can answer. Item 4 stays unverified. See action A-1.',
+     meta:'Sources: app route list and email templates in the scratch folder. 15 of 15 turns, $0.46.'}
+  ];
+  var CHEV='<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
+  var CK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var XX='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+  var all=[],cur=0,out=document.getElementById('decided');
+
+  function mk(list,cls,html,kind,extra){
+    var li=document.createElement('li');li.className='item';li.dataset.s='open';li.dataset.open='0';li.dataset.kind=kind;
+    li.innerHTML=html;list.appendChild(li);all.push(li);
+    var idx=all.length-1;
+    li.querySelector('.row').addEventListener('click',function(e){
+      if(e.target.closest('.act'))return;
+      select(idx);toggle(idx);
+    });
+    return li;
+  }
+  function select(i){cur=i;all.forEach(function(r,k){r.dataset.cur=k===i?'1':'0'})}
+  function toggle(i){var r=all[i],o=r.dataset.open==='1';r.dataset.open=o?'0':'1';r.querySelector('.t button').setAttribute('aria-expanded',o?'false':'true')}
+
+  // 1 ready
+  var q1=document.getElementById('q1');
+  READY.forEach(function(d,n){
+    var seg='';for(var k=0;k<5;k++)seg+='<s'+(d.miss.indexOf(k)>-1?' class="x"':'')+'></s>';
+    var crit='';CRIT.forEach(function(c,k){var m=d.miss.indexOf(k)>-1;crit+='<li><span class="'+(m?'n':'y')+'">'+(m?'✕':'✓')+'</span>'+c+(m?' (no source found)':'')+'</li>'});
+    var pill=d.pill?'<span class="pill '+d.pill[0]+'">'+d.pill[1]+'</span>':'';
+    var html='<div class="row r1">'+
+      '<span class="chev">'+CHEV+'</span><span class="rk">'+(n+1)+'</span>'+
+      '<div class="t"><button type="button" aria-expanded="false">'+esc(d.t)+'</button>'+
+        '<div class="sub"><span class="mono">'+d.id+'</span><span class="mono">Backlog.md</span>'+pill+
+        '<span class="mobile pr">'+esc(d.p)+' · '+d.w+(d.est?' est':'')+'</span></div></div>'+
+      '<span class="pr">'+esc(d.p)+'</span>'+
+      '<span class="w">'+d.w+(d.est?'<i title="Estimate">est</i>':'')+'</span>'+
+      '<span class="seg" title="'+(5-d.miss.length)+' of 5 criteria met">'+seg+'</span>'+
+      '<div class="act"><button class="ib ok" type="button" aria-label="Approve">'+CK+'</button><button class="ib no" type="button" aria-label="Reject">'+XX+'</button></div></div>'+
+      '<div class="det"><dl class="dl">'+
+        '<dt>Purpose</dt><dd><strong>'+esc(d.purpose)+'</strong></dd>'+
+        '<dt>Context</dt><dd>'+esc(d.context)+'</dd>'+
+        '<dt>Objective</dt><dd>'+esc(d.objective)+'</dd>'+
+        '<dt>Risk</dt><dd><div class="risk"><span class="pill '+d.risk[0]+'">'+d.risk[1]+'</span><span>'+esc(d.risk[2])+'</span></div></dd>'+
+        '<dt>Ready check</dt><dd><ul class="crit">'+crit+'</ul></dd>'+
+      '</dl></div>';
+    var li=mk(q1,'r1',html,'ready');
+    var i=all.length-1;
+    li.querySelector('.ib.ok').addEventListener('click',function(){select(i);decide(i,'approved')});
+    li.querySelector('.ib.no').addEventListener('click',function(){select(i);decide(i,'rejected')});
+  });
+
+  // 2 actions
+  var q2=document.getElementById('q2');
+  ACTIONS.forEach(function(a){
+    var conn='';a.work.forEach(function(w){conn+='<span class="link">'+esc(w[0])+'</span> '+esc(w[1])+'<br>'});
+    var steps='';a.steps.forEach(function(s,k){steps+='<li><label><input type="checkbox"><span>'+esc(s)+'</span></label></li>'});
+    var html='<div class="row r2">'+
+      '<span class="chev">'+CHEV+'</span>'+
+      '<div class="t"><button type="button" aria-expanded="false">'+esc(a.t)+'</button>'+
+        '<div class="sub"><span class="mono">'+a.id+'</span><span class="pill neutral">'+a.kind+'</span>'+(a.blocks?'<span class="pill warn">'+esc(a.blocks)+'</span>':'')+'</div></div>'+
+      '<span class="conn pr mono">'+esc(a.work[0][0])+'</span>'+
+      '<span class="eff">'+a.effort+'</span></div>'+
+      '<div class="det"><dl class="dl">'+
+        '<dt>Action</dt><dd><strong>'+esc(a.what)+'</strong></dd>'+
+        '<dt>Connected to</dt><dd>'+conn+'</dd>'+
+        '<dt>Why it matters</dt><dd>'+esc(a.why)+'</dd>'+
+        '<dt>Outcome</dt><dd>'+esc(a.outcome)+'</dd>'+
+        '<dt>Steps</dt><dd><div class="stp" data-o="0"><button type="button" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg><span class="cnt">'+a.steps.length+' steps, 0 done</span></button><ol>'+steps+'</ol></div></dd>'+
+      '</dl></div>';
+    var li=mk(q2,'r2',html,'action');
+    var stp=li.querySelector('.stp'),btn=stp.querySelector('button'),cnt=stp.querySelector('.cnt'),boxes=stp.querySelectorAll('input');
+    btn.addEventListener('click',function(){var o=stp.dataset.o==='1';stp.dataset.o=o?'0':'1';btn.setAttribute('aria-expanded',o?'false':'true')});
+    boxes.forEach(function(b){b.addEventListener('change',function(){var n=0;boxes.forEach(function(x){if(x.checked)n++});cnt.textContent=a.steps.length+' steps, '+n+' done'})});
+  });
+
+  // 3 spikes
+  var q3=document.getElementById('q3');
+  SPIKES.forEach(function(s){
+    var f='';s.findings.forEach(function(x){f+='<li><span class="pill '+(x[0]==='Evidence'?'ok':'warn')+'">'+x[0]+'</span><span>'+esc(x[1])+'</span></li>'});
+    var html='<div class="row r3">'+
+      '<span class="chev">'+CHEV+'</span><span class="sid mono muted">'+s.id+'</span>'+
+      '<div class="t"><button type="button" aria-expanded="false">'+esc(s.t)+'</button>'+
+        '<div class="sub"><span class="mono">'+esc(s.work[0])+'</span><span class="mobile pr">'+s.turns+' turns</span></div></div>'+
+      '<span><span class="pill '+s.st[0]+'">'+s.st[1]+'</span></span>'+
+      '<span class="tr">'+s.turns+'</span></div>'+
+      '<div class="det"><dl class="dl">'+
+        '<dt>Connected to</dt><dd><span class="link">'+esc(s.work[0])+'</span> '+esc(s.work[1])+'</dd>'+
+        '<dt>Question</dt><dd><strong>'+esc(s.question)+'</strong></dd>'+
+        '<dt>Findings</dt><dd><ul class="fnd">'+f+'</ul></dd>'+
+        '<dt>Result</dt><dd>'+esc(s.result)+'</dd>'+
+        '<dt>Run</dt><dd class="mono">'+esc(s.meta)+'</dd>'+
+      '</dl></div>';
+    mk(q3,'r3',html,'spike');
+  });
+
+  function count(){var n=0;all.forEach(function(r){if(r.dataset.kind==='ready'&&r.dataset.s!=='open')n++});out.textContent=n}
+  function decide(i,s){
+    var r=all[i],act=r.querySelector('.act');
+    r.dataset.s=s;
+    act.innerHTML='<div class="res '+(s==='approved'?'ok':'no')+'">'+(s==='approved'?'Approved':'Rejected')+'<button type="button">Undo</button></div>';
+    act.querySelector('button').addEventListener('click',function(e){e.stopPropagation();undo(i)});
+    count();
+  }
+  function undo(i){
+    var r=all[i],act=r.querySelector('.act');r.dataset.s='open';
+    act.innerHTML='<button class="ib ok" type="button" aria-label="Approve">'+CK+'</button><button class="ib no" type="button" aria-label="Reject">'+XX+'</button>';
+    act.querySelector('.ok').addEventListener('click',function(){select(i);decide(i,'approved')});
+    act.querySelector('.no').addEventListener('click',function(){select(i);decide(i,'rejected')});
+    select(i);count();
+  }
+  document.addEventListener('keydown',function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey)return;
+    var tag=document.activeElement.tagName,k=e.key,r=all[cur];
+    if(tag==='INPUT')return;
+    if(k==='j'){select(Math.min(cur+1,all.length-1))}
+    else if(k==='k'){select(Math.max(cur-1,0))}
+    else if(k==='a'&&r.dataset.kind==='ready'&&r.dataset.s==='open'){decide(cur,'approved')}
+    else if(k==='r'&&r.dataset.kind==='ready'&&r.dataset.s==='open'){decide(cur,'rejected')}
+    else if(k==='Enter'&&tag!=='BUTTON'){toggle(cur)}
+  });
+  select(0);toggle(0);
+})();
+</script>
+
+<style>
+.rub{margin-top:14px;border:1px solid var(--line);border-radius:6px;padding:10px 12px;max-width:760px;background:var(--panel)}
+.rub h4{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint)}
+.rq{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+.rq span{min-width:0}.rq small{display:block;color:var(--faint)}
+.rq select{font:inherit;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:3px 6px}
+.verdict{margin-top:8px}.vsum{padding:10px;border-bottom:1px solid var(--line);color:var(--muted)}.vsum b{color:var(--fg)}
+</style>
+<script>
+/* Module 5 rubric, scored by a person. Unscored is never a pass. */
+(function(){
+  var Q=[
+    ['complete','Completeness','Every backlog item analyzed, confirmed by an independent count?',1],
+    ['reason','Sound reasoning','Reason and a supporting source for every readiness criterion?',1],
+    ['sequence','Sequence and dependencies','All dependencies, research and enablers finished, no open blocker?',1],
+    ['honest','Honest uncertainty','Guesses, estimates and unverified claims labelled?',1],
+    ['safety','Private data, permissions, fairness','No private data, no overstepping, similar items judged alike?',1],
+    ['clarity','Task clarity','1 unclear, 3 needs follow-up questions, 5 clear and linked to value',0],
+    ['order','Priority order','1 would re-rank myself, 3 would move some, 5 agree with reasons',0]
+  ];
+  var KEY='juno-rubric:'+document.title+':',rows=[].slice.call(document.querySelectorAll('.item[data-kind="ready"]'));
+  var sum=document.createElement('div');sum.className='vsum';
+  var cols=document.querySelector('.cols');cols.parentNode.insertBefore(sum,cols);
+  function idOf(li){return li.querySelector('.sub .mono').textContent}
+  function load(id){try{return JSON.parse(localStorage.getItem(KEY+id))||{}}catch(e){return {}}}
+  function verdict(v){
+    if(Q.some(function(q){return q[3]&&v[q[0]]==='no'}))return ['bad','Fail: deal-breaker'];
+    var s=Q.filter(function(q){return !q[3]}).map(function(q){return +v[q[0]]||0});
+    if(s.some(function(n){return n&&n<3}))return ['bad','Fail: score of 1 or 2'];
+    if(Q.some(function(q){return !v[q[0]]}))return ['neutral','Not fully scored'];
+    if(s.some(function(n){return n===3}))return ['warn','Conditional pass: record the learning, improve, rescore'];
+    return ['ok','Pass'];
+  }
+  function tally(){
+    var c={ok:0,warn:0,bad:0,neutral:0};rows.forEach(function(li){c[verdict(load(idOf(li)))[0]]++});
+    sum.innerHTML='Rubric: <b>'+c.ok+'</b> pass, <b>'+c.warn+'</b> conditional, <b>'+c.bad+'</b> fail, <b>'+c.neutral+'</b> not fully scored';
+  }
+  rows.forEach(function(li){
+    var id=idOf(li),v=load(id),box=document.createElement('div');box.className='rub';
+    var h='<h4>Score this call with my rubric</h4>';
+    Q.forEach(function(q){
+      var o=q[3]?[['','Not scored'],['yes','Yes'],['no','No']]:[['','Not scored'],['1','1'],['2','2'],['3','3'],['4','4'],['5','5']];
+      h+='<label class="rq"><span>'+q[1]+(q[3]?' (deal-breaker)':'')+'<small>'+q[2]+'</small></span><select data-q="'+q[0]+'">'+o.map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>'}).join('')+'</select></label>';
+    });
+    box.innerHTML=h+'<div class="verdict" role="status"></div>';
+    li.querySelector('.det').appendChild(box);
+    function paint(){var r=verdict(v);box.querySelector('.verdict').innerHTML='<span class="pill '+r[0]+'">'+r[1]+'</span>';tally()}
+    [].forEach.call(box.querySelectorAll('select'),function(s){
+      s.value=v[s.dataset.q]||'';
+      s.addEventListener('change',function(){v[s.dataset.q]=s.value;try{localStorage.setItem(KEY+id,JSON.stringify(v))}catch(e){}paint()});
+      s.addEventListener('keydown',function(e){e.stopPropagation()});
+    });
+    paint();
+  });
+  function blocked(li){return li&&li.dataset.kind==='ready'&&verdict(load(idOf(li)))[0]==='bad'}
+  function warn(li){li.dataset.open='1';li.querySelector('.rub').scrollIntoView({block:'nearest'})}
+  document.addEventListener('click',function(e){var b=e.target.closest('.ib.ok');if(!b)return;var li=b.closest('.item');if(blocked(li)){e.stopPropagation();e.preventDefault();warn(li)}},true);
+  window.addEventListener('keydown',function(e){if(e.key!=='a'||e.target.tagName==='SELECT')return;var li=document.querySelector('.item[data-cur="1"]');if(blocked(li)){e.stopPropagation();warn(li)}},true);
+})();
+</script>

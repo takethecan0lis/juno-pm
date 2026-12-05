@@ -14,3 +14,4 @@ The graded artifacts are in the five numbered module folders at the top of this 
 | [permitted-projects.md](permitted-projects.md) | An example permitted-project list and the rules for who edits it |
 | [canary-and-checker.md](canary-and-checker.md) | The canary item that must never show as ready, and how the separate checker grades a digest |
 | [../templates/decision-digest-template.html](../templates/decision-digest-template.html) | The offline page template the digest is built from |
+| [../templates/juno-digest-template.html](../templates/juno-digest-template.html) | Digest template with sample data and a rubric scorer, used by the Juno command (untested) |
