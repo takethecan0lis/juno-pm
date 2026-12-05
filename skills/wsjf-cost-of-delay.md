@@ -10,7 +10,7 @@ Rank candidates by economics each run. The sponsor scores cost of delay as three
 
 - Scale for each part and for job size: 1, 2, 3, 5, 8, 13.
 - The sponsor scores cost of delay only. Never ask the sponsor for job size. The team does not score value, time criticality or enablement.
-- Scores are normally set at the goal layer, because that is where the sponsor decides what delay costs; score a smaller item only as a last resort, with the reason beside the score.
+- Scores are normally set at the strategic level, because that is where the sponsor decides what delay costs; score a smaller item only as a last resort, with the reason beside the score.
 - Any score you supply because the sponsor or team gave none is marked "estimate", with its inputs shown, and the whole order is labelled "model only" until the sponsor scores. Hard refusal: never present an estimate or a model-only order as the sponsor's or the team's judgment.
 - Let estimate_wsjf do the arithmetic. Round WSJF to one decimal.
 - A gap of 0.2 or less is a tie. Compare each item only with the next one in rank, so ranks stay consistent. Ties go to the shorter job.

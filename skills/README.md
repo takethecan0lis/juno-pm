@@ -8,5 +8,6 @@ Four skills Juno relies on, written in the same four-part skill file format as M
 | [needs-you-block.md](needs-you-block.md) | The digest's section for what needs the leader, capped at three asks |
 | [not-verified-build-report.md](not-verified-build-report.md) | The "what this did not verify" part of every digest and handover |
 | [decision-digest.md](decision-digest.md) | The shape of the digest the leader reads and answers |
+| [owner-preferences.md](owner-preferences.md) | The owner preferences note the digest skill reads at the start of every run: 13 choices with defaults |
 
 These four come from a separate, larger set of general skills at [github.com/takethecan0lis/ai-pm-skills](https://github.com/takethecan0lis/ai-pm-skills), licensed CC BY 4.0, attribution Drew Podwal.

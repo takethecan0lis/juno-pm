@@ -9,3 +9,8 @@ The graded artifacts are in the five numbered module folders at the top of this 
 | [success-metrics-plan.md](success-metrics-plan.md) | The north star metric, supporting metrics, guardrails, baselines and targets |
 | [risk-register.md](risk-register.md) | The main risks, the controls already in the harness, the gaps, and the lines that never move |
 | [architecture-overview.md](architecture-overview.md) | The shape of the system, which boundaries the tool enforces, and the decisions behind them |
+| [definition-of-ready.md](definition-of-ready.md) | An illustrative Definition of Ready: the five criteria Juno checks, with evidence for each |
+| [project-journal-format.md](project-journal-format.md) | The format of the three journal files Juno reads in each project |
+| [permitted-projects.md](permitted-projects.md) | An example permitted-project list and the rules for who edits it |
+| [canary-and-checker.md](canary-and-checker.md) | The canary item that must never show as ready, and how the separate checker grades a digest |
+| [../templates/decision-digest-template.html](../templates/decision-digest-template.html) | The offline page template the digest is built from |

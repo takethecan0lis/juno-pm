@@ -49,7 +49,7 @@ flowchart LR
 
 ## Data
 
-Juno reads only the three journal files in each permitted project, live on every run. It writes in two places: spike work goes to the scratch folder, and digests go to the digest folder. It keeps the last 4 digests (stale after 7 days), the spike log (findings stale after 14 days, open questions until answered) and the leader's corrections (90 days). Source files are never cached. A stale entry is labelled stale, never used as current.
+Juno reads only the three journal files in each permitted project (formats in docs/project-journal-format.md), live on every run. It writes in two places: spike work goes to the scratch folder, and digests go to the digest folder. It keeps the last 4 digests (stale after 7 days), the spike log (findings stale after 14 days, open questions until answered) and the leader's corrections (90 days). Source files are never cached. A stale entry is labelled stale, never used as current.
 
 ## Decisions that matter
 
@@ -61,8 +61,8 @@ A separate checker follows from decision 3: the writer does not grade itself.
 
 ## Not designed yet
 
-- Where the Definition of Ready lives.
-- How the checker works and whether it uses a different model.
+- Which Definition of Ready a team adopts (an illustrative one is in docs/definition-of-ready.md).
+- How the checker works beyond the sketch in docs/canary-and-checker.md, and whether it uses a different model.
 - Who schedules a run, and what happens if two runs overlap.
 - How the leader's corrections are captured.
 - A scan for instruction-like text in project files.
