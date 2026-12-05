@@ -8,6 +8,7 @@ This repo is my final project for the **AI Product Management Certification**. E
 
 **How to use this template:** click **Use this template → Create a new repository**, name it `juno-pm`, and commit one module's artifact per session. In Module 6, the **Final Project Deliverables Builder** reads these files and turns them into your final presentation.
 
+Required course artifacts are in folders 01 to 05, plus final-presentation.html. Everything in docs, skills and templates is additional work.
 ---
 
 ## Module artifacts
